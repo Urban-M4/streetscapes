@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The colours of Paris</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap">
+<style>
+  :root { color-scheme: light; --navy: #14284b; --paper: #d9eaf4; --water: #3f8fc9; --line: 2.5px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--navy); background-color: var(--paper);
+    font: 400 14px/1.42 "Helvetica Neue", "Inter", "Segoe UI", Arial, sans-serif; }
+  main { display: grid; grid-template-columns: minmax(250px, 17vw) minmax(0, 1fr) minmax(290px, 18vw); grid-template-rows: auto 1fr;
+    grid-template-areas: "title map time" "key map info"; gap: 24px 28px; min-height: 100vh; padding: 32px 36px; }
+  h1 { grid-area: title; margin: 0; font-size: clamp(44px, 4vw, 76px); font-weight: 800; line-height: .95; letter-spacing: -.045em; }
+  h1 small { display: block; margin-top: 18px; font-size: clamp(17px, 1.2vw, 22px); font-weight: 500; line-height: 1.25; letter-spacing: -.015em; }
+  h2 { margin: 0 0 2px; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+  p { margin: 0 0 10px; }
+  p:last-child { margin: 0; }
+  svg { display: block; }
+  svg text { font-family: inherit; fill: var(--navy); }
+
+  #map { grid-area: map; position: sticky; top: 32px; width: 100%; height: calc(100vh - 64px); min-height: 480px; overflow: visible; }
+  #map [data-hex] polygon { transition: fill .45s; }
+  .halo { paint-order: stroke; stroke: #fff; stroke-linejoin: round; pointer-events: none; }
+  .district { font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; stroke-width: 3px; stroke-opacity: .8; }
+  .landmark { font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; stroke-width: 3.5px; }
+  #map .river { font-size: 19px; font-weight: 700; fill: #2b74a8; text-anchor: middle; }
+  .centre { font-size: 14px; }
+  .note { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+
+  #time { grid-area: time; }
+  #month-name { font-size: clamp(38px, 3vw, 54px); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+  #window { margin-top: 6px; font-size: 16px; font-weight: 500; }
+  #wheel { position: relative; width: min(100%, 36vh); min-width: 250px; margin: 14px auto 0; }
+  #wheel > svg { width: 100%; cursor: pointer; touch-action: none; }
+  #wheel text { font-size: 17px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+  /* hidden, for keyboard input */
+  #month { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  #wheel:has(#month:focus-visible) > svg { outline: var(--line) solid var(--water); outline-offset: 4px; }
+  #play { position: absolute; left: 50%; top: 50%; width: 40%; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -50%); }
+  #play svg { width: 100%; overflow: visible; }
+  #play .face { transition: transform .1s; }
+  #play:hover .face { transform: translate(-2px, -2px); }
+  #play:active .face { transform: translate(5px, 5px); }
+  #play:focus-visible { outline: none; }
+  #play:focus-visible .face polygon { stroke: var(--water); }
+  #play text { font-size: 19px; font-weight: 800; fill: #fff; letter-spacing: -.01em; }
+
+  .box { border: var(--line) solid var(--navy); background: #f4fafd; }
+  #key { grid-area: key; align-self: end; max-width: 330px; }
+  #key svg { width: 100%; }
+  #key text { font-size: 14px; font-weight: 500; }
+  #legend { border-top: var(--line) solid var(--navy); }
+  #info { grid-area: info; align-self: end; padding: 12px 15px; font-size: 13.5px; line-height: 1.38; }
+  #info .credit { font-size: 12px; }
+  #tip { position: fixed; display: none; padding: 9px 12px; font-weight: 700; pointer-events: none; }
+  #tip div { display: flex; margin-top: 6px; }
+  #tip i { width: 22px; height: 22px; }
+
+  @media (max-width: 1050px) {
+    main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "title" "time" "map" "key" "info"; padding: 24px 18px; }
+    #map { position: static; height: auto; min-height: 0; }
+    #wheel { width: min(100%, 320px); margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>The colours of Paris <small>Trees and plants in street photos, month by month</small></h1>
+
+  <svg id="map" role="img" aria-label="Map of Paris in hexagons, filled with the average colour of the trees and plants in street photos"></svg>
+
+  <section id="time">
+    <div id="month-name" aria-live="polite"></div>
+    <div id="window"></div>
+    <div id="wheel">
+      <svg viewBox="-174 -184 348 368" aria-hidden="true"></svg>
+      <input id="month" type="range" min="1" max="12" step="1" value="6" aria-label="Month">
+      <button id="play" type="button"></button>
+    </div>
+  </section>
+
+  <section id="key" class="box" aria-label="Location and legend">
+    <svg id="inset" viewBox="0 0 300 196" role="img" aria-label="Paris lies in the north of France"></svg>
+    <svg id="legend" viewBox="0 0 300 104" role="img" aria-label="A coloured hexagon shows the colour of the trees and plants, an empty one has too few photos"></svg>
+  </section>
+
+  <section id="info" class="box">
+    <h2>Rolling months</h2>
+    <p>To fill gaps, each month also includes the photos from the months either side. January covers December to February.</p>
+    <h2>From photo to colour</h2>
+    <p>A computer vision model found the trees and plants in about 5,700 photos. Without their deep shadow and bright sky, each photo was reduced to five main colours, then combined per hexagon.</p>
+    <h2>On the map</h2>
+    <p>Hexagons show the average colour, diamonds the mix behind it. Colours are brightened and made about twice as vivid, equally everywhere.</p>
+    <p class="credit">Photos: Panoramax contributors. Districts: Ville de Paris. Positions are approximate.</p>
+  </section>
+</main>
+<div id="tip" class="box"></div>
+
+<script>
+const DATA = /*DATA*/null;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const NAVY = "#14284b", INACTIVE = "#e4e6e9", PATTERN = "#c3dbe9", WATER = "#3f8fc9", PLAY = "#f0503c", EMPTY = "#f4fafd", EMPTY_EDGE = "#a9c6d8";
+const {hexagons, borders, river, land, bend, labels, callouts, landmarks, size} = DATA.shapes;
+const $ = id => document.getElementById(id);
+const wrap = month => (month + 11) % 12 + 1;
+let month = 6, timer = null;
+
+const ICONS = {
+  "eiffel": "M-1 -44L1 -44L2.2 -29L4.5 -29L4.5 -26L2.8 -26C3.6 -20 4.6 -16 6 -12.5L8 -12.5L8 -9.5L7.2 -9.5C8.4 -6 10 -3 12 0L6 0C5 -4.5 3 -6.5 0 -6.5C-3 -6.5 -5 -4.5 -6 0L-12 0C-10 -3 -8.4 -6 -7.2 -9.5L-8 -9.5L-8 -12.5L-6 -12.5C-4.6 -16 -3.6 -20 -2.8 -26L-4.5 -26L-4.5 -29L-2.2 -29Z",
+  "arc": "M-12 -23L12 -23L12 -19L10.5 -19L10.5 0L4.5 0L4.5 -8C4.5 -14 -4.5 -14 -4.5 -8L-4.5 0L-10.5 0L-10.5 -19L-12 -19Z",
+  "sacre-coeur": "M-14 0L-14 -9C-14 -14 -11.5 -16 -10.5 -19C-9.5 -16 -7 -14 -7 -9L-5 -9L-5 -14C-5 -21 -1.5 -24 0 -30C1.5 -24 5 -21 5 -14L5 -9L7 -9C7 -14 9.5 -16 10.5 -19C11.5 -16 14 -14 14 -9L14 0L3 0L3 -5L-3 -5L-3 0Z",
+  "louvre": "M0.0 -19.1L4.3 -13.8L-4.3 -13.8ZM-5.3 -12.4L-1.1 -7.1L-9.6 -7.1ZM-4.3 -12.9L4.3 -12.9L0.0 -7.6ZM5.3 -12.4L9.6 -7.1L1.1 -7.1ZM-10.7 -5.8L-6.4 -0.4L-14.9 -0.4ZM-9.6 -6.2L-1.1 -6.2L-5.3 -0.9ZM0.0 -5.8L4.3 -0.4L-4.3 -0.4ZM1.1 -6.2L9.6 -6.2L5.3 -0.9ZM10.7 -5.8L14.9 -0.4L6.4 -0.4Z",
+  "notre-dame": "M-11 0L-11 -22L-4 -22L-4 -15L-1 -15L0 -27L1 -15L4 -15L4 -22L11 -22L11 0L2.5 0L2.5 -6L0 -9L-2.5 -6L-2.5 0Z",
+};
+
+// rough outline (lon/lat)
+const FRANCE = [[2.4, 51.05], [3.2, 50.75], [4.2, 49.97], [4.85, 50.15], [5.8, 49.55], [6.5, 49.45], [8.2, 48.97], [7.6, 47.6], [6.9, 47.3], [6.1, 46.4], [6.8, 46.4], [7, 45.9], [6.7, 45.1], [7, 44.3], [7.5, 43.8], [6.6, 43.2], [5.9, 43.1], [5, 43.35], [4, 43.55], [3.1, 43.1], [3.1, 42.45], [1.7, 42.5], [.7, 42.75], [-.7, 42.9], [-1.8, 43.35], [-1.25, 44.6], [-1.1, 45.6], [-1.2, 46.2], [-2.1, 46.9], [-2.5, 47.3], [-4.3, 47.85], [-4.7, 48.4], [-3.5, 48.8], [-2, 48.65], [-1.5, 48.65], [-1.6, 49.2], [-1.9, 49.7], [-1.3, 49.7], [-1.1, 49.35], [.1, 49.35], [.2, 49.7], [1.5, 50.1], [1.6, 50.85]];
+const CORSICA = [[9.4, 43], [9.55, 42.1], [9.2, 41.4], [8.6, 42], [8.7, 42.55]];
+
+function hexagon(x, y, side) {
+  return [0, 1, 2, 3, 4, 5].map(k =>
+    `${(x + side * Math.cos(k * Math.PI / 3)).toFixed(1)},${(y + side * Math.sin(k * Math.PI / 3)).toFixed(1)}`).join(" ");
+}
+
+function background() {
+  const s = 22, w = 3 * s, h = Math.sqrt(3) * s;
+  let path = "";
+  for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h], [w / 2, h / 2]]) {
+    path += `M${hexagon(x, y, s).split(" ").join("L")}Z`;
+    for (const k of [0, 2, 4]) path += `M${x} ${y}L${x + s * Math.cos(k * Math.PI / 3)} ${y + s * Math.sin(k * Math.PI / 3)}`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${path}" fill="none" stroke="${PATTERN}" stroke-width="1"/></svg>`;
+  document.body.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+function drawMap() {
+  $("map").setAttribute("viewBox", `-45 -80 ${size[0] + 80} ${size[1] + 155}`);
+  $("map").innerHTML =
+    `<clipPath id="land"><path d="${land}"/></clipPath><g clip-path="url(#land)">`
+    + hexagons.map((hex, i) => `<g data-hex="${i}"><polygon points="${hex.h}" stroke-width="1"/><g>${hex.d.map(d => `<polygon points="${d}"/>`).join("")}</g></g>`).join("")
+    + `<path d="${borders}" fill="none" stroke="${NAVY}" stroke-width="2.2" stroke-linecap="round" pointer-events="none"/></g>`
+    + `<g fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="${land}" stroke="${NAVY}" stroke-width="3.8"/><polyline points="${river}" stroke="${WATER}" stroke-width="10" stroke-linejoin="miter"/></g>`
+    + `<text class="river" x="${bend[0]}" y="${bend[1] + 27}" pointer-events="none">Seine</text>`
+    + labels.map(([x, y, text]) => `<text class="district halo${text === "Centre" ? " centre" : ""}" x="${x}" y="${y}">${text}</text>`).join("")
+    + callouts.map(({at, to, text}) => {
+      const start = [to[0], to[1] + (to[1] < at[1] ? 8 : -13)];
+      return `<g pointer-events="none"><polyline points="${start} ${at}" stroke="#fff" stroke-width="4.5"/><polyline points="${start} ${at}" stroke="${NAVY}" stroke-width="1.7"/>`
+        + `<circle cx="${at[0]}" cy="${at[1]}" r="4.5" fill="${NAVY}" stroke="#fff" stroke-width="1.5"/>`
+        + `<text class="note" x="${to[0]}" y="${to[1]}" text-anchor="middle">${text}</text></g>`;
+    }).join("")
+    + Object.entries(landmarks).map(([name, {at: [x, y], text, side}]) => {
+      const [dx, dy, anchor] = {below: [0, 12, "middle"], above: [0, -24, "middle"], right: [16, -4, "start"]}[side];
+      return `<g pointer-events="none"><path class="halo" transform="translate(${x} ${y})" d="${ICONS[name]}" fill="${NAVY}" stroke-width="4"/>`
+        + `<text class="landmark halo" x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${text}</text></g>`;
+    }).join("");
+}
+
+function drawKey() {
+  const place = ([lon, lat]) => `${(96 + (lon - 2) * 11.7).toFixed(1)},${(98 - (lat - 46.6) * 17).toFixed(1)}`;
+  const [x, y] = place([2.35, 48.86]).split(",").map(Number);
+  $("inset").innerHTML = `<g fill="#fff" stroke="${NAVY}" stroke-width="2.5" stroke-linejoin="round"><polygon points="${FRANCE.map(place).join(" ")}"/><polygon points="${CORSICA.map(place).join(" ")}"/></g>`
+    + `<text x="${x - 6}" y="118" text-anchor="middle">France</text>`
+    + `<polyline points="${x},${y} 198,${y}" stroke="${NAVY}" stroke-width="1.7"/><polygon points="${hexagon(x, y, 9)}" fill="${PLAY}" stroke="${NAVY}" stroke-width="2.5"/>`
+    + `<text x="204" y="${y + 7}" style="font-size:21px;font-weight:800">Paris</text>`;
+}
+
+function drawLegend() {
+  const {city} = DATA.months[month];
+  $("legend").innerHTML = `<polygon points="${hexagon(34, 30, 19)}" fill="${city}" stroke="${NAVY}" stroke-width="2.5"/><text x="66" y="35">Colour of the trees and plants</text>`
+    + `<polygon points="${hexagon(34, 75, 19)}" fill="${EMPTY}" stroke="${EMPTY_EDGE}" stroke-width="2.5"/><text x="66" y="80">Not enough photos</text>`;
+}
+
+// clockwise from January at the top
+function drawWheel() {
+  const s = 40;
+  const cells = MONTHS.map((name, i) => {
+    const angle = (i * 30 - 90) * Math.PI / 180, far = i % 2 ? 3 * s : 2 * Math.sqrt(3) * s;
+    const x = far * Math.cos(angle), y = far * Math.sin(angle);
+    const now = i + 1 === month, near = now || wrap(month + 1) === i + 1 || wrap(month - 1) === i + 1;
+    return [now ? 2 : near ? 1 : 0, `<g data-month="${i + 1}"><polygon points="${hexagon(x, y, now ? 46 : s)}" fill="${near ? DATA.months[i + 1].city : INACTIVE}" stroke="${NAVY}" stroke-width="3.4" stroke-linejoin="round"/>`
+      + `<text x="${x}" y="${y + (now ? 8 : 6)}"${now ? ' style="font-size:23px;font-weight:800"' : ""}>${name.slice(0, 3)}</text></g>`];
+  });
+  // current month on top
+  $("wheel").querySelector("svg").innerHTML = cells.sort((a, b) => a[0] - b[0]).map(c => c[1]).join("");
+}
+
+function drawPlay() {
+  const glyph = timer ? '<path d="M-17 -30H-5V2H-17ZM5 -30H17V2H5Z" fill="#fff"/>' : '<path d="M-12 -33L19 -14L-12 5Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>';
+  $("play").innerHTML = `<svg viewBox="-66 -58 132 116" aria-hidden="true"><polygon points="${hexagon(6, 6, 60)}" fill="${NAVY}" stroke="${NAVY}" stroke-width="4.2"/>`
+    + `<g class="face"><polygon points="${hexagon(0, 0, 60)}" fill="${PLAY}" stroke="${NAVY}" stroke-width="4.2" stroke-linejoin="round"/>${glyph}<text y="31">${timer ? "Pause" : "Play"}</text></g></svg>`;
+  $("play").setAttribute("aria-label", timer ? "Pause" : "Play the year");
+}
+
+function update() {
+  const data = DATA.months[month].hexagons;
+  document.querySelectorAll("#map [data-hex]").forEach(g => {
+    const hex = data[g.dataset.hex];
+    const [shape, diamonds] = g.children;
+    diamonds.style.display = hex ? "" : "none";
+    shape.setAttribute("fill", hex ? hex.fill : EMPTY);
+    shape.setAttribute("stroke", hex ? "#fff" : EMPTY_EDGE);
+    if (hex) [...diamonds.children].forEach((d, i) => d.setAttribute("fill", hex.diamonds[i]));
+  });
+  $("month").value = month;
+  $("month").setAttribute("aria-valuetext", MONTHS[month - 1]);
+  $("month-name").textContent = MONTHS[month - 1];
+  $("window").textContent = `Photos from ${MONTHS[wrap(month - 1) - 1]} to ${MONTHS[wrap(month + 1) - 1]}`;
+  $("tip").style.display = "none";
+  drawLegend();
+  drawWheel();
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  drawPlay();
+}
+
+function choose(value) {
+  stop();
+  month = value;
+  update();
+}
+
+$("play").addEventListener("click", () => {
+  if (timer) return stop();
+  timer = setInterval(() => { month = wrap(month + 1); update(); }, 1400);
+  drawPlay();
+});
+$("month").addEventListener("input", e => choose(Number(e.target.value)));
+
+// click or drag
+const ring = $("wheel").querySelector("svg");
+function pick(e) {
+  const under = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-month]");
+  if (under && Number(under.dataset.month) !== month) choose(Number(under.dataset.month));
+}
+ring.addEventListener("pointerdown", e => {
+  if (!e.target.closest("[data-month]")) return;
+  e.preventDefault();
+  stop();
+  ring.setPointerCapture(e.pointerId);
+  $("month").focus({preventScroll: true});
+  pick(e);
+});
+ring.addEventListener("pointermove", e => { if (ring.hasPointerCapture(e.pointerId)) pick(e); });
+
+$("map").addEventListener("pointermove", e => {
+  const g = e.target.closest("[data-hex]");
+  const hex = g && DATA.months[month].hexagons[g.dataset.hex];
+  const tip = $("tip");
+  tip.style.display = g ? "block" : "none";
+  if (!g) return;
+  tip.innerHTML = hex ? `${hex.n} photos<div>${hex.diamonds.map(c => `<i style="background:${c}"></i>`).join("")}</div>` : "Not enough photos";
+  tip.style.left = `${Math.min(e.clientX + 16, window.innerWidth - tip.offsetWidth - 8)}px`;
+  tip.style.top = `${Math.min(e.clientY + 16, window.innerHeight - tip.offsetHeight - 8)}px`;
+});
+$("map").addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
+
+background();
+drawMap();
+drawKey();
+drawPlay();
+update();
+</script>
+</body>
+</html>
