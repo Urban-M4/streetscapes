@@ -54,6 +54,7 @@
   #legend { border-top: var(--line) solid var(--navy); }
   #info { grid-area: info; align-self: end; padding: 12px 15px; font-size: 13.5px; line-height: 1.38; }
   #info .credit { font-size: 12px; }
+  #info a { color: inherit; }
   #tip { position: fixed; display: none; padding: 9px 12px; font-weight: 700; pointer-events: none; }
   #tip div { display: flex; margin-top: 6px; }
   #tip i { width: 22px; height: 22px; }
@@ -94,7 +95,7 @@
     <p>A computer vision model found the trees and plants in about 5,700 photos. Without their deep shadow and bright sky, each photo was reduced to five main colours, then combined per hexagon.</p>
     <h2>On the map</h2>
     <p>Hexagons show the average colour, diamonds the mix behind it. Colours are brightened and made about twice as vivid, equally everywhere.</p>
-    <p class="credit">Photos: Panoramax contributors. Districts: Ville de Paris. Positions are approximate.</p>
+    <p class="credit">Colours extracted from photos by <a href="https://panoramax.fr">Panoramax</a> contributors (CC BY-SA 4.0 / Licence Ouverte 2.0). Districts: <a href="https://opendata.paris.fr">Ville de Paris</a> (ODbL). Positions are approximate.</p>
   </section>
 </main>
 <div id="tip" class="box"></div>
