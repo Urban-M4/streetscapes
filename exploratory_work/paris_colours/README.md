@@ -47,6 +47,8 @@ Step 4 finds the buildings (pink) and the vegetation (green) in each photo. Step
 shadow and sky (yellow), and reduces what remains to five colours, sized by their share. The
 map uses the vegetation palettes (but other palettes, buildings etc., are available and could be used for other visualisations!).
 
+The example above is made using with the `preview_palettes.py` script.
+
 *Photo: [overflorian via Panoramax](https://panoramax.openstreetmap.fr/#focus=pic&pic=09d33b9c-0f4e-44b9-a499-33f165449714),
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized, with masks and palettes added;
 the result is under the same licence.*
