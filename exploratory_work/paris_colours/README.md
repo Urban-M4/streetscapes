@@ -4,7 +4,7 @@ A hexagon-style map of the colours of trees and plants in Paris, month by month,
 Panoramax street images.
 
 > [!NOTE]
-> This project involved extensive human and AI collaboration (Claude). The human author has reviewed and edited the content to ensure accuracy, relevance and clarity.
+> This project involved side-by-side human and AI collaboration (Claude). A human author has reviewed and edited the content to ensure accuracy, relevance and clarity.
 
 
 ## Run
