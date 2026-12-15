@@ -1,7 +1,6 @@
 """Merge the image palettes into a palette per H3 hexagon, layer and month."""
 
 import argparse
-import json
 from pathlib import Path
 
 import h3
@@ -45,9 +44,6 @@ def aggregate(colours: pd.DataFrame, res: int, k: int, min_images: int, seed: in
     colours = colours.assign(
         cell=[h3.latlng_to_cell(lat, lon, res) for lat, lon in zip(colours.lat, colours.lon)]
     )
-    if period == "season":
-        # DJF is 1, MAM 2, JJA 3 and SON 4
-        colours = colours.assign(month=colours.month % 12 // 3 + 1)
     # month 0 is the whole year
     whole_year = colours.assign(month=0)
     if period == "rolling":
@@ -74,28 +70,15 @@ def aggregate(colours: pd.DataFrame, res: int, k: int, min_images: int, seed: in
     return pd.DataFrame(rows)
 
 
-def to_web_json(palettes: pd.DataFrame) -> dict:
-    """Nest the palettes as {res: {layer: {cell: {month: {n, s, p}}}}}."""
-    out: dict = {}
-    for (res, layer, cell, month), group in palettes.groupby(["res", "layer", "cell", "month"]):
-        group = group.sort_values("rank")
-        out.setdefault(str(res), {}).setdefault(layer, {}).setdefault(cell, {})[str(month)] = {
-            "n": int(group.n_images.iloc[0]),
-            "s": int(group.n_sequences.iloc[0]),
-            "p": [[h, round(float(w), 3)] for h, w in zip(group.hex, group.weight)],
-        }
-    return out
-
-
 def main():
     """Aggregate the image palettes into hexagon palettes."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project", default="paris-colours")
     parser.add_argument("--palettes", type=Path, default=OUTPUT_DIR / "image_palettes")
-    parser.add_argument("--res", default="8,9", help="H3 resolutions, comma separated")
+    parser.add_argument("--res", type=int, default=8, help="H3 resolution")
     parser.add_argument("--k", type=int, default=5, help="colours per hexagon palette")
     parser.add_argument("--min-images", type=int, default=3, help="fewest images for a hexagon to get a palette")
-    parser.add_argument("--period", choices=["month", "season", "rolling"], default="month", help="time bins (seasons are DJF, MAM, JJA, SON; rolling is each month with its neighbours)")
+    parser.add_argument("--period", choices=["month", "rolling"], default="month", help="rolling is each month with its neighbours")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -105,21 +88,14 @@ def main():
     colours = palettes.merge(load_image_info(args.project), on="image", how="inner")
     print(f"{colours.image.nunique():,} images with a palette and a location")
 
-    # aggregate
-    result = pd.concat(
-        [aggregate(colours, int(res), args.k, args.min_images, args.seed, args.period) for res in args.res.split(",")],
-        ignore_index=True,
-    )
-    summary = result[result["rank"] == 0].groupby(["res", "layer", "month"]).cell.count().unstack("month")
-    print(f"hexagons with a palette (columns are {'seasons' if args.period == 'season' else 'months'}, 0 is the whole year):")
+    result = aggregate(colours, args.res, args.k, args.min_images, args.seed, args.period)
+    summary = result[result["rank"] == 0].groupby(["layer", "month"]).cell.count().unstack("month")
+    print("hexagons with a palette per month (0 is the whole year):")
     print(summary.to_string())
 
-    # write out
     OUTPUT_DIR.mkdir(exist_ok=True)
     stem = "hex_palettes" if args.period == "month" else f"hex_palettes_{args.period}"
     result.to_parquet(OUTPUT_DIR / f"{stem}.parquet", index=False)
-    with open(OUTPUT_DIR / f"{stem}.json", "w") as f:
-        json.dump(to_web_json(result), f, separators=(",", ":"))
     print(f"written to {OUTPUT_DIR}")
 
 

@@ -43,7 +43,6 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
-    # pick images with a palette
     palettes = pd.read_parquet(args.palettes)
     with_colour = palettes[palettes["rank"] >= 0].image.unique()
     rng = np.random.default_rng(args.seed)
@@ -74,7 +73,6 @@ def main():
         ax_mask.set_title("building (pink), vegetation (green), left out (yellow)", fontsize=7)
         ax_mask.axis("off")
 
-        # palettes
         ax_pal.axis("off")
         rows = palettes[palettes.image == uuid]
         for i, layer in enumerate(LAYER_TINTS):

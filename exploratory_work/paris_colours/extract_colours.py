@@ -51,7 +51,7 @@ def layer_palettes(
     min_fraction: float,
 ) -> list[dict]:
     """Compute the palette of each layer of one image, as output rows."""
-    with Image.open(get_image_path(uuid, project=project)) as im:
+    with Image.open(get_image_path(uuid, project=project, err=FileNotFoundError)) as im:
         rgb = np.asarray(im.convert("RGB"))
     shape = rgb.shape[:2]
 
@@ -113,7 +113,6 @@ def main():
     layers = args.layers.split(",")
     args.out.mkdir(parents=True, exist_ok=True)
 
-    # find the images still to do
     db = open_project(args.project, read_only=True)
     # the polygons column takes a lot of memory otherwise
     db.raw_sql("SET memory_limit = '4GB'")
@@ -140,8 +139,8 @@ def main():
         uuid, segmentation = item
         try:
             return layer_palettes(uuid, segmentation, args.project, layers, args.k, args.max_pixels, args.min_fraction)
-        except Exception as err:
-            # e.g. a truncated image file
+        except OSError as err:
+            # missing or unreadable image file
             print(f"skipping {uuid}: {err}")
             return []
 

@@ -97,7 +97,6 @@ def main():
     if args.dry_run:
         return
 
-    # ingest the sample
     proj = Project(args.target_project)
     columns = list(proj.schema("panoramax"))
     proj.ingest_metadata(sampled[columns], "panoramax")

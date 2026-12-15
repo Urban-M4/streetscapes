@@ -111,7 +111,7 @@ def upright_grid(cells: list[str]) -> tuple[np.ndarray, float]:
             if score < best_score:
                 best_score, best = score, places[j]
     moved = np.linalg.norm(best - centres, axis=1)
-    print(f"{best_score[0]} holes or loose hexagons; moved by {np.median(moved):.0f} m (median), {moved.max():.0f} m at most")
+    print(f"hexagons moved by {np.median(moved):.0f} m (median), {moved.max():.0f} m at most")
     return best, side
 
 
@@ -214,12 +214,13 @@ def build_shapes(cells: list[str], boundary: Path) -> dict:
     river = np.vstack([smooth(np.vstack([before, middle[:1]])), middle, smooth(np.vstack([middle[-1:], after]))])
     channel = LineString(river).buffer(CHANNEL_WIDTH / 2, join_style="mitre")
 
+    unsplit = drawn
+
     def place(lonlat):
         """Return where a place lies in the drawing, moved along with its bank."""
         xy = draw(project.transform(*lonlat))
         return xy + [0, RIVER_GAP * left[np.linalg.norm(unsplit - xy, axis=1).argmin()]]
 
-    unsplit = drawn
     drawn = drawn + np.outer(left, [0, RIVER_GAP])
 
     # cut out the channel, and remove the spikes and slivers of land that this leaves
