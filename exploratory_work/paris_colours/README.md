@@ -32,6 +32,7 @@ python exploratory_work/paris_colours/build_map.py
 ```
 
 Step 7 also needs the district boundaries in `output/arrondissements.geojson`.
+`preview_palettes.py` draws a visual check of step 5.
 
 ## Outputs (in `output/`, not tracked)
 
