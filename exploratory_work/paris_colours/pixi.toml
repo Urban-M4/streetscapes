@@ -7,7 +7,7 @@ platforms = ["linux-64"]
 python = "3.14.*"
 
 [pypi-dependencies]
-streetscapes = { path = ".", editable = true, extras = ["explorer"] }
+streetscapes = { path = "../..", editable = true, extras = ["explorer"] }
 # CPU-only
 torch = { version = "*", index = "https://download.pytorch.org/whl/cpu" }
 torchvision = { version = "*", index = "https://download.pytorch.org/whl/cpu" }

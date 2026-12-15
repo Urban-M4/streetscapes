@@ -5,7 +5,8 @@ Panoramax street images.
 
 ## Run
 
-Run from the repository root, in the pixi environment (`pixi install`, then `pixi shell`).
+Run from the repository root, in the pixi environment
+(`pixi shell --manifest-path exploratory_work/paris_colours/pixi.toml`).
 
 ```bash
 # 1. fetch metadata
