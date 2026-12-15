@@ -14,7 +14,7 @@
     grid-template-areas: "title map time" "key map info"; gap: 24px 28px; min-height: 100vh; padding: 32px 36px; }
   h1 { grid-area: title; margin: 0; font-size: clamp(44px, 4vw, 76px); font-weight: 800; line-height: .95; letter-spacing: -.045em; }
   h1 small { display: block; margin-top: 18px; font-size: clamp(17px, 1.2vw, 22px); font-weight: 500; line-height: 1.25; letter-spacing: -.015em; }
-  h2 { margin: 0 0 2px; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+  h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
   p { margin: 0 0 10px; }
   p:last-child { margin: 0; }
   svg { display: block; }
@@ -29,7 +29,7 @@
   .centre { font-size: 14px; }
   .note { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
 
-  #time { grid-area: time; }
+  #time { grid-area: time; margin-bottom: 16px; }
   #month-name { font-size: clamp(38px, 3vw, 54px); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
   #window { margin-top: 6px; font-size: 16px; font-weight: 500; }
   #wheel { position: relative; width: min(100%, 36vh); min-width: 250px; margin: 14px auto 0; }
@@ -52,8 +52,9 @@
   #key svg { width: 100%; }
   #key text { font-size: 14px; font-weight: 500; }
   #legend { border-top: var(--line) solid var(--navy); }
-  #info { grid-area: info; align-self: start; padding: 12px 15px; font-size: 13.5px; line-height: 1.38; }
-  #info .credit { font-size: 12px; font-style: italic; }
+  #info { grid-area: info; align-self: start; padding: 12px 15px; font-size: 12.5px; line-height: 1.4; }
+  #info hr { margin: 12px 0; border: 0; border-top: 1.5px solid var(--navy); }
+  #info .credit { font-size: 11px; font-style: italic; }
   #info a { color: inherit; }
   #tip { position: fixed; display: none; padding: 9px 12px; font-weight: 700; pointer-events: none; }
   #tip div { display: flex; margin-top: 6px; }
@@ -89,13 +90,12 @@
   </section>
 
   <section id="info" class="box">
-    <h2>From photos to colours</h2>
+    <h2>More information</h2>
     <p>A computer vision model found the trees and plants in ~ 5,700 photos. With their deep shadow and bright sky removed, each photo was reduced to five main colours, then combined per hexagon.</p>
-    <h2>Rolling months</h2>
     <p>To smooth gaps, each month also includes the photos from the months either side. For example, January covers December to February.</p>
-    <h2>The map</h2>
     <p>Hexagons show the average colour and diamonds show some of the individual colours. Colours are brightened and made about twice as vivid to aid visualisation, applied equally throughout the map.</p>
-    <p class="credit">Colours extracted from photos by <a href="https://panoramax.fr">Panoramax</a> contributors (CC BY-SA 4.0 / Licence Ouverte 2.0). Districts: <a href="https://opendata.paris.fr">Ville de Paris</a> (ODbL). Positions are approximate.</p>
+    <hr>
+    <p class="credit">Colours extracted from photos by <a href="https://panoramax.fr">Panoramax</a> contributors (CC BY-SA 4.0 / Licence Ouverte 2.0). Districts: <a href="https://opendata.paris.fr">Ville de Paris</a> (ODbL). Positions are approximate. The outline of France and the Seine outside the city are simplified.</p>
   </section>
 </main>
 <div id="tip" class="box"></div>
@@ -117,9 +117,9 @@ const ICONS = {
   "notre-dame": "M-11 0L-11 -22L-4 -22L-4 -15L-1 -15L0 -27L1 -15L4 -15L4 -22L11 -22L11 0L2.5 0L2.5 -6L0 -9L-2.5 -6L-2.5 0Z",
 };
 
-// rough outline (lon/lat)
-const FRANCE = [[2.4, 51.05], [3.2, 50.75], [4.2, 49.97], [4.85, 50.15], [5.8, 49.55], [6.5, 49.45], [8.2, 48.97], [7.6, 47.6], [6.9, 47.3], [6.1, 46.4], [6.8, 46.4], [7, 45.9], [6.7, 45.1], [7, 44.3], [7.5, 43.8], [6.6, 43.2], [5.9, 43.1], [5, 43.35], [4, 43.55], [3.1, 43.1], [3.1, 42.45], [1.7, 42.5], [.7, 42.75], [-.7, 42.9], [-1.8, 43.35], [-1.25, 44.6], [-1.1, 45.6], [-1.2, 46.2], [-2.1, 46.9], [-2.5, 47.3], [-4.3, 47.85], [-4.7, 48.4], [-3.5, 48.8], [-2, 48.65], [-1.5, 48.65], [-1.6, 49.2], [-1.9, 49.7], [-1.3, 49.7], [-1.1, 49.35], [.1, 49.35], [.2, 49.7], [1.5, 50.1], [1.6, 50.85]];
-const CORSICA = [[9.4, 43], [9.55, 42.1], [9.2, 41.4], [8.6, 42], [8.7, 42.55]];
+// from Natural Earth 1:50m (lon/lat)
+const FRANCE = [[7.62, 47.59], [7.34, 47.43], [7.14, 47.49], [6.97, 47.45], [6.9, 47.39], [7.0, 47.32], [6.67, 47.03], [6.46, 46.95], [6.41, 46.76], [6.16, 46.61], [6.07, 46.46], [6.1, 46.28], [5.97, 46.21], [6.01, 46.14], [6.2, 46.19], [6.23, 46.33], [6.43, 46.43], [6.78, 46.41], [6.77, 46.17], [7.02, 45.93], [6.8, 45.81], [6.79, 45.74], [7.15, 45.4], [7.08, 45.24], [6.84, 45.14], [6.69, 45.14], [6.63, 45.07], [6.74, 44.92], [6.99, 44.83], [7.03, 44.72], [6.84, 44.51], [6.9, 44.34], [7.32, 44.14], [7.64, 44.16], [7.68, 44.08], [7.48, 43.86], [7.49, 43.77], [7.18, 43.66], [6.72, 43.37], [6.57, 43.2], [6.12, 43.07], [5.41, 43.23], [5.32, 43.34], [5.07, 43.37], [5.06, 43.44], [4.71, 43.37], [4.22, 43.48], [4.05, 43.59], [3.91, 43.56], [3.26, 43.19], [3.05, 42.92], [3.09, 42.59], [3.21, 42.43], [2.89, 42.46], [2.65, 42.34], [2.2, 42.42], [2.03, 42.35], [1.71, 42.5], [1.71, 42.6], [1.5, 42.64], [1.43, 42.6], [1.35, 42.69], [0.76, 42.84], [0.67, 42.84], [0.63, 42.69], [-0.04, 42.69], [-0.3, 42.83], [-0.59, 42.8], [-0.76, 42.94], [-1.3, 43.1], [-1.46, 43.05], [-1.41, 43.24], [-1.71, 43.31], [-1.79, 43.41], [-1.63, 43.44], [-1.48, 43.56], [-1.25, 44.56], [-1.08, 44.69], [-1.15, 44.76], [-1.25, 44.67], [-1.08, 45.53], [-0.83, 45.38], [-0.69, 45.09], [-0.55, 45.0], [-0.79, 45.47], [-1.2, 45.71], [-1.21, 45.77], [-1.03, 45.74], [-1.15, 46.31], [-1.79, 46.51], [-2.06, 46.81], [-2.02, 47.04], [-2.2, 47.16], [-2.03, 47.27], [-1.74, 47.22], [-1.98, 47.31], [-2.5, 47.31], [-2.43, 47.47], [-2.77, 47.51], [-2.79, 47.63], [-2.96, 47.6], [-3.16, 47.69], [-3.9, 47.84], [-4.31, 47.82], [-4.43, 47.97], [-4.68, 48.04], [-4.33, 48.17], [-4.58, 48.29], [-4.24, 48.3], [-4.39, 48.37], [-4.72, 48.36], [-4.76, 48.45], [-4.72, 48.54], [-4.53, 48.62], [-3.71, 48.71], [-3.23, 48.84], [-3.0, 48.79], [-2.69, 48.54], [-2.45, 48.65], [-2.08, 48.65], [-2.0, 48.58], [-1.91, 48.7], [-1.82, 48.63], [-1.38, 48.65], [-1.57, 48.81], [-1.58, 49.2], [-1.81, 49.49], [-1.86, 49.68], [-1.26, 49.68], [-1.14, 49.39], [-0.16, 49.3], [0.42, 49.45], [0.13, 49.51], [0.19, 49.7], [1.25, 50.0], [1.59, 50.25], [1.58, 50.74], [1.67, 50.89], [1.91, 50.99], [2.52, 51.1], [2.6, 50.88], [2.76, 50.75], [2.84, 50.71], [3.11, 50.78], [3.27, 50.53], [3.6, 50.48], [3.69, 50.31], [3.95, 50.34], [4.17, 50.25], [4.18, 49.96], [4.55, 49.96], [4.82, 50.15], [4.87, 49.79], [5.28, 49.68], [5.51, 49.51], [5.79, 49.54], [6.01, 49.45], [6.24, 49.49], [6.53, 49.39], [6.74, 49.16], [6.89, 49.21], [7.04, 49.11], [7.45, 49.15], [7.61, 49.06], [8.13, 48.97], [8.14, 48.89], [7.84, 48.64], [7.62, 48.16], [7.53, 47.67]];
+const CORSICA = [[9.46, 42.98], [9.55, 42.13], [9.19, 41.38], [8.81, 41.59], [8.89, 41.7], [8.72, 41.76], [8.74, 41.93], [8.62, 41.93], [8.7, 42.1], [8.59, 42.16], [8.68, 42.28], [8.57, 42.36], [8.81, 42.61], [9.14, 42.73], [9.31, 42.71], [9.36, 43.02]];
 
 function hexagon(x, y, side) {
   return [0, 1, 2, 3, 4, 5].map(k =>
@@ -156,14 +156,16 @@ function drawMap() {
       const [dx, dy, anchor] = {below: [0, 12, "middle"], above: [0, -24, "middle"], right: [16, -4, "start"]}[side];
       return `<g pointer-events="none"><path class="halo" transform="translate(${x} ${y})" d="${ICONS[name]}" fill="${NAVY}" stroke-width="4"/>`
         + `<text class="landmark halo" x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${text}</text></g>`;
-    }).join("");
+    }).join("")
+    + `<g transform="translate(${size[0] - 42} 57) scale(1.4)" stroke="${NAVY}" stroke-width="1.7" stroke-linejoin="round" pointer-events="none"><path d="M0 -20L-11 14L0 7Z" fill="${NAVY}"/><path d="M0 -20L11 14L0 7Z" fill="#fff"/>`
+    + `<text class="note" y="-27" text-anchor="middle" stroke="none">N</text></g>`;
 }
 
 function drawKey() {
   const place = ([lon, lat]) => `${(96 + (lon - 2) * 11.7).toFixed(1)},${(98 - (lat - 46.6) * 17).toFixed(1)}`;
   const [x, y] = place([2.35, 48.86]).split(",").map(Number);
-  $("inset").innerHTML = `<g fill="#fff" stroke="${NAVY}" stroke-width="2.5" stroke-linejoin="round"><polygon points="${FRANCE.map(place).join(" ")}"/><polygon points="${CORSICA.map(place).join(" ")}"/></g>`
-    + `<text x="${x - 6}" y="118" text-anchor="middle">France</text>`
+  $("inset").innerHTML = `<g fill="#fff" stroke="${NAVY}" stroke-width="1.7" stroke-linejoin="round"><polygon points="${FRANCE.map(place).join(" ")}"/><polygon points="${CORSICA.map(place).join(" ")}"/></g>`
+    + `<text x="${x + 4}" y="118" text-anchor="middle">France</text>`
     + `<polyline points="${x},${y} 198,${y}" stroke="${NAVY}" stroke-width="1.7"/><polygon points="${hexagon(x, y, 9)}" fill="${PLAY}" stroke="${NAVY}" stroke-width="2.5"/>`
     + `<text x="204" y="${y + 7}" style="font-size:21px;font-weight:800">Paris</text>`;
 }
@@ -233,7 +235,6 @@ $("play").addEventListener("click", () => {
 });
 $("month").addEventListener("input", e => choose(Number(e.target.value)));
 
-// click or drag
 const ring = $("wheel").querySelector("svg");
 function pick(e) {
   const under = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-month]");
