@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The colours of Paris</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap">
 <style>
   :root { color-scheme: light; --navy: #14284b; --paper: #d9eaf4; --water: #3f8fc9; --line: 2.5px; }
   * { box-sizing: border-box; }
@@ -48,12 +48,12 @@
   #play text { font-size: 19px; font-weight: 800; fill: #fff; letter-spacing: -.01em; }
 
   .box { border: var(--line) solid var(--navy); background: #f4fafd; }
-  #key { grid-area: key; align-self: end; max-width: 330px; }
+  #key { grid-area: key; align-self: start; max-width: 330px; }
   #key svg { width: 100%; }
   #key text { font-size: 14px; font-weight: 500; }
   #legend { border-top: var(--line) solid var(--navy); }
-  #info { grid-area: info; align-self: end; padding: 12px 15px; font-size: 13.5px; line-height: 1.38; }
-  #info .credit { font-size: 12px; }
+  #info { grid-area: info; align-self: start; padding: 12px 15px; font-size: 13.5px; line-height: 1.38; }
+  #info .credit { font-size: 12px; font-style: italic; }
   #info a { color: inherit; }
   #tip { position: fixed; display: none; padding: 9px 12px; font-weight: 700; pointer-events: none; }
   #tip div { display: flex; margin-top: 6px; }
@@ -89,12 +89,12 @@
   </section>
 
   <section id="info" class="box">
+    <h2>From photos to colours</h2>
+    <p>A computer vision model found the trees and plants in ~ 5,700 photos. With their deep shadow and bright sky removed, each photo was reduced to five main colours, then combined per hexagon.</p>
     <h2>Rolling months</h2>
-    <p>To fill gaps, each month also includes the photos from the months either side. January covers December to February.</p>
-    <h2>From photo to colour</h2>
-    <p>A computer vision model found the trees and plants in about 5,700 photos. Without their deep shadow and bright sky, each photo was reduced to five main colours, then combined per hexagon.</p>
-    <h2>On the map</h2>
-    <p>Hexagons show the average colour, diamonds the mix behind it. Colours are brightened and made about twice as vivid, equally everywhere.</p>
+    <p>To smooth gaps, each month also includes the photos from the months either side. For example, January covers December to February.</p>
+    <h2>The map</h2>
+    <p>Hexagons show the average colour and diamonds show some of the individual colours. Colours are brightened and made about twice as vivid to aid visualisation, applied equally throughout the map.</p>
     <p class="credit">Colours extracted from photos by <a href="https://panoramax.fr">Panoramax</a> contributors (CC BY-SA 4.0 / Licence Ouverte 2.0). Districts: <a href="https://opendata.paris.fr">Ville de Paris</a> (ODbL). Positions are approximate.</p>
   </section>
 </main>
