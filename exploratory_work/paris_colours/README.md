@@ -13,7 +13,8 @@ streetscapes fetch-metadata panoramax 2.224 48.815 2.470 48.903 \
     --tile-size 0.01 --images-per-tile 0 --daytime-only --project paris-meta
 
 # 2. sample evenly over space and months (--dry-run only prints a summary)
-python exploratory_work/paris_colours/sample_metadata.py --per-cell 10
+python exploratory_work/paris_colours/sample_metadata.py --per-cell 5 --h3-res 8 \
+    --boundary exploratory_work/paris_colours/output/arrondissements.geojson
 
 # 3. download the images (rerun to fetch any that failed)
 streetscapes download-images panoramax --project paris-colours
@@ -31,7 +32,7 @@ python exploratory_work/paris_colours/aggregate_hexes.py --period rolling
 python exploratory_work/paris_colours/build_map.py
 ```
 
-N.B. step 7 also needs the district boundaries in `output/arrondissements.geojson`.
+N.B. steps 2 and 7 need the district boundaries in `output/arrondissements.geojson`.
 
 ## The extraction
 
@@ -39,14 +40,16 @@ N.B. step 7 also needs the district boundaries in `output/arrondissements.geojso
 
 Step 4 finds the buildings (pink) and the vegetation (green) in each photo. Step 5 leaves out
 shadow and sky (yellow), and reduces what remains to five colours, sized by their share. The
-map uses the vegetation palettes (but other pallettes are available and could be used for other visualisations!).
+map uses the vegetation palettes (but other palettes, buildings etc., are available and could be used for other visualisations!).
 
-*Photo: Panoramax contributors.*
+*Photo: [overflorian via Panoramax](https://panoramax.openstreetmap.fr/#focus=pic&pic=09d33b9c-0f4e-44b9-a499-33f165449714),
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized, with masks and palettes added;
+the result is under the same licence.*
 
 ## Outputs (in `output/`; only the map is tracked)
 
 - `image_palettes/`: CIELAB colours and their shares, per image and layer.
-- `hex_palettes*.parquet` and `.json`: the same per hexagon, layer and period. Month 0 is
+- `hex_palettes*.parquet`: the same per hexagon, layer and period. Month 0 is
   the whole year.
 - `paris_colours_map.html`: the map, as a single file. Only its font is loaded from the internet.
 
@@ -62,6 +65,9 @@ map uses the vegetation palettes (but other pallettes are available and could be
 
 ## Credits
 
-- Colours extracted from photos by [Panoramax](https://panoramax.fr) contributors
-  (CC BY-SA 4.0 / Licence Ouverte 2.0).
+- Colours extracted from photos by [Panoramax](https://panoramax.fr) contributors, hosted by
+  [OpenStreetMap France](https://panoramax.openstreetmap.fr) and
+  [MapComplete](https://panoramax.mapcomplete.org) (CC BY-SA 4.0), and
+  [IGN](https://panoramax.ign.fr) (Licence Ouverte 2.0).
 - Districts: [Ville de Paris](https://opendata.paris.fr) (ODbL).
+- Outline of France: [Natural Earth](https://www.naturalearthdata.com) (public domain).
