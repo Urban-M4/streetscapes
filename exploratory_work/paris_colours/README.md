@@ -46,7 +46,7 @@ map uses the vegetation palettes (but other palettes, buildings etc., are availa
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized, with masks and palettes added;
 the result is under the same licence.*
 
-## Outputs (in `output/`; only the map is tracked)
+## Outputs (in `output/`, not tracked)
 
 - `image_palettes/`: CIELAB colours and their shares, per image and layer.
 - `hex_palettes*.parquet`: the same per hexagon, layer and period. Month 0 is

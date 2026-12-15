@@ -1,2 +1,2 @@
-output/*
-!output/paris_colours_map.html
+output/
+pixi.lock
