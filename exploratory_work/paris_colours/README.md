@@ -43,7 +43,7 @@ map uses the vegetation palettes (but other pallettes are available and could be
 
 *Photo: Panoramax contributors.*
 
-## Outputs (in `output/`, not tracked)
+## Outputs (in `output/`; only the map is tracked)
 
 - `image_palettes/`: CIELAB colours and their shares, per image and layer.
 - `hex_palettes*.parquet` and `.json`: the same per hexagon, layer and period. Month 0 is
