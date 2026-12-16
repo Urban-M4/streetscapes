@@ -22,6 +22,9 @@ the colours in about 5,700 street photos from [Panoramax](https://panoramax.fr).
 
 *Captures from the interactive map, showing the colours of trees and plants in Paris in January and June.*
 
+!!! note
+    The map is an illustration more than an accurate geographical map of Paris. Positions are approximate, and the colours are brightened.
+
 ## From photos to colour palettes
 
 ![A street photo, its building and vegetation masks, and the two palettes](paris-colours-extraction.jpg)
@@ -29,9 +32,6 @@ the colours in about 5,700 street photos from [Panoramax](https://panoramax.fr).
 *Example of the extraction process from a street photo.*
 
 The `streetscapes` software picks out the vegetation (green) and buildings (pink) in each photo, removing deep shadow and bright sky (yellow). This was done for ~7,500 photos, of which ~5,700 had enough vegetation to use. The map then shows the colours of the vegetation, month by month.
-
-!!! note
-    The map is an illustration more than an accurate geographical map of Paris. Positions are approximate, and the colours are brightened.
 
 *Example photo: [overflorian via Panoramax](https://panoramax.openstreetmap.fr/#focus=pic&pic=09d33b9c-0f4e-44b9-a499-33f165449714),
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized, with masks and palettes added; the result is under
