@@ -28,7 +28,7 @@ the colours in about 5,700 street photos from [Panoramax](https://panoramax.fr).
 
 *Example of the extraction process from a street photo.*
 
-The `streetscapes` software picks out the vegetation (green) and buildings (pink) in each photo, removing deep shadow and bright sky (yellow). This is done on all ~5,700 images and the map then shows the colours of the vegetation, month by month.
+The `streetscapes` software picks out the vegetation (green) and buildings (pink) in each photo, removing deep shadow and bright sky (yellow). This was done for ~7,500 photos, of which ~5,700 had enough vegetation to use. The map then shows the colours of the vegetation, month by month.
 
 !!! note
     The map is an illustration more than an accurate geographical map of Paris. Positions are approximate, and the colours are brightened.
