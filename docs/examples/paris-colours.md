@@ -20,7 +20,7 @@ the colours in about 5,700 street photos from [Panoramax](https://panoramax.fr).
 
 [![Two hexagon maps of Paris, coloured by its trees and plants in January and June](paris-colours-banner.png)](paris_colours_map.html)
 
-*Captures from the interactive map, showing the colours of trees and plants in Paris in January and June.*
+*Simplified captures from the interactive map, showing the colours of trees and plants in Paris in January and June.*
 
 !!! note
     The map is an illustration more than an accurate geographical map of Paris. Positions are approximate, and the colours are brightened.
