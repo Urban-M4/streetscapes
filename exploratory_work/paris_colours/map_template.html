@@ -12,7 +12,7 @@
     font: 400 14px/1.42 "Helvetica Neue", "Inter", "Segoe UI", Arial, sans-serif; }
   main { display: grid; grid-template-columns: minmax(250px, 17vw) minmax(0, 1fr) minmax(290px, 18vw); grid-template-rows: auto 1fr;
     grid-template-areas: "title map time" "key map info"; gap: 24px 28px; min-height: 100vh; padding: 32px 36px; }
-  h1 { grid-area: title; margin: 0; font-size: clamp(44px, 4vw, 76px); font-weight: 800; line-height: .95; letter-spacing: -.045em; }
+  h1 { grid-area: title; margin: 0; font-size: clamp(44px, 4vw, 76px); font-weight: 700; line-height: .95; letter-spacing: -.045em; }
   h1 small { display: block; margin-top: 18px; font-size: clamp(17px, 1.2vw, 22px); font-weight: 500; line-height: 1.25; letter-spacing: -.015em; }
   h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
   p { margin: 0 0 10px; }
@@ -142,8 +142,8 @@ function drawMap() {
   $("map").innerHTML =
     `<clipPath id="land"><path d="${land}"/></clipPath><g clip-path="url(#land)">`
     + hexagons.map((hex, i) => `<g data-hex="${i}"><polygon points="${hex.h}" stroke-width="1"/><g>${hex.d.map(d => `<polygon points="${d}"/>`).join("")}</g></g>`).join("")
-    + `<path d="${borders}" fill="none" stroke="${NAVY}" stroke-width="2.2" stroke-linecap="round" pointer-events="none"/></g>`
-    + `<g fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="${land}" stroke="${NAVY}" stroke-width="3.8"/><polyline points="${river}" stroke="${WATER}" stroke-width="10" stroke-linejoin="miter"/></g>`
+    + `<path d="${borders}" fill="none" stroke="${NAVY}" stroke-width="1.8" stroke-linecap="round" pointer-events="none"/></g>`
+    + `<g fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="${land}" stroke="${NAVY}" stroke-width="3.2"/><polyline points="${river}" stroke="${WATER}" stroke-width="10" stroke-linejoin="miter"/></g>`
     + `<text class="river" x="${bend[0]}" y="${bend[1] + 27}" pointer-events="none">Seine</text>`
     + labels.map(([x, y, text]) => `<text class="district halo${text === "Centre" ? " centre" : ""}" x="${x}" y="${y}">${text}</text>`).join("")
     + callouts.map(({at, to, text}) => {
@@ -166,14 +166,14 @@ function drawKey() {
   const [x, y] = place([2.35, 48.86]).split(",").map(Number);
   $("inset").innerHTML = `<g fill="#fff" stroke="${NAVY}" stroke-width="1.7" stroke-linejoin="round"><polygon points="${FRANCE.map(place).join(" ")}"/><polygon points="${CORSICA.map(place).join(" ")}"/></g>`
     + `<text x="${x + 4}" y="118" text-anchor="middle">France</text>`
-    + `<polyline points="${x},${y} 198,${y}" stroke="${NAVY}" stroke-width="1.7"/><polygon points="${hexagon(x, y, 9)}" fill="${PLAY}" stroke="${NAVY}" stroke-width="2.5"/>`
+    + `<polyline points="${x},${y} 198,${y}" stroke="${NAVY}" stroke-width="1.7"/><polygon points="${hexagon(x, y, 9)}" fill="${PLAY}" stroke="${NAVY}" stroke-width="2.1"/>`
     + `<text x="204" y="${y + 7}" style="font-size:21px;font-weight:800">Paris</text>`;
 }
 
 function drawLegend() {
   const {city} = DATA.months[month];
-  $("legend").innerHTML = `<polygon points="${hexagon(34, 30, 19)}" fill="${city}" stroke="${NAVY}" stroke-width="2.5"/><text x="66" y="35">Colour of the trees and plants</text>`
-    + `<polygon points="${hexagon(34, 75, 19)}" fill="${EMPTY}" stroke="${EMPTY_EDGE}" stroke-width="2.5"/><text x="66" y="80">Not enough photos</text>`;
+  $("legend").innerHTML = `<polygon points="${hexagon(34, 30, 19)}" fill="${city}" stroke="${NAVY}" stroke-width="2.1"/><text x="66" y="35">Colour of the trees and plants</text>`
+    + `<polygon points="${hexagon(34, 75, 19)}" fill="${EMPTY}" stroke="${EMPTY_EDGE}" stroke-width="2.1"/><text x="66" y="80">Not enough photos</text>`;
 }
 
 // clockwise from January at the top
@@ -183,7 +183,7 @@ function drawWheel() {
     const angle = (i * 30 - 90) * Math.PI / 180, far = i % 2 ? 3 * s : 2 * Math.sqrt(3) * s;
     const x = far * Math.cos(angle), y = far * Math.sin(angle);
     const now = i + 1 === month, near = now || wrap(month + 1) === i + 1 || wrap(month - 1) === i + 1;
-    return [now ? 2 : near ? 1 : 0, `<g data-month="${i + 1}"><polygon points="${hexagon(x, y, now ? 46 : s)}" fill="${near ? DATA.months[i + 1].city : INACTIVE}" stroke="${NAVY}" stroke-width="3.4" stroke-linejoin="round"/>`
+    return [now ? 2 : near ? 1 : 0, `<g data-month="${i + 1}"><polygon points="${hexagon(x, y, now ? 46 : s)}" fill="${near ? DATA.months[i + 1].city : INACTIVE}" stroke="${NAVY}" stroke-width="2.8" stroke-linejoin="round"/>`
       + `<text x="${x}" y="${y + (now ? 8 : 6)}"${now ? ' style="font-size:23px;font-weight:800"' : ""}>${name.slice(0, 3)}</text></g>`];
   });
   // current month on top
@@ -192,8 +192,8 @@ function drawWheel() {
 
 function drawPlay() {
   const glyph = timer ? '<path d="M-17 -30H-5V2H-17ZM5 -30H17V2H5Z" fill="#fff"/>' : '<path d="M-12 -33L19 -14L-12 5Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>';
-  $("play").innerHTML = `<svg viewBox="-66 -58 132 116" aria-hidden="true"><polygon points="${hexagon(6, 6, 60)}" fill="${NAVY}" stroke="${NAVY}" stroke-width="4.2"/>`
-    + `<g class="face"><polygon points="${hexagon(0, 0, 60)}" fill="${PLAY}" stroke="${NAVY}" stroke-width="4.2" stroke-linejoin="round"/>${glyph}<text y="31">${timer ? "Pause" : "Play"}</text></g></svg>`;
+  $("play").innerHTML = `<svg viewBox="-66 -58 132 116" aria-hidden="true"><polygon points="${hexagon(6, 6, 60)}" fill="${NAVY}" stroke="${NAVY}" stroke-width="3.5"/>`
+    + `<g class="face"><polygon points="${hexagon(0, 0, 60)}" fill="${PLAY}" stroke="${NAVY}" stroke-width="3.5" stroke-linejoin="round"/>${glyph}<text y="31">${timer ? "Pause" : "Play"}</text></g></svg>`;
   $("play").setAttribute("aria-label", timer ? "Pause" : "Play the year");
 }
 
