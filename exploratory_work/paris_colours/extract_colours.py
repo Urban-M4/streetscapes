@@ -19,14 +19,11 @@ from streetscapes.utils.db_access import get_image_path, iter_segmentations, ope
 # masks are in pixel coordinates
 warnings.filterwarnings("ignore", category=NotGeoreferencedWarning)
 
-# the labels passed to `--fuse-labels` in the segmentation run
-FUSED_LABELS = ("building", "vegetation")
 
-
-def has_mixed_segments(labels) -> bool:
+def has_mixed_segments(labels, fused: list[str]) -> bool:
     """Tell whether transformers' label fusing bug may have mixed up the segments (see README)."""
     labels = list(labels)
-    return any(labels.count(label) > 1 for label in FUSED_LABELS)
+    return any(labels.count(label) > 1 for label in fused)
 
 
 def layer_mask(segmentation, layer: str, shape: tuple[int, int]) -> np.ndarray:
@@ -102,6 +99,7 @@ def main():
     parser.add_argument("--project", default="paris-colours")
     parser.add_argument("--run", required=True, help="segmentation run ID")
     parser.add_argument("--layers", default="building,vegetation")
+    parser.add_argument("--fused-labels", default="", help="labels passed to `--fuse-labels` in the segmentation run, if any")
     parser.add_argument("--k", type=int, default=5, help="colours per image palette")
     parser.add_argument("--max-pixels", type=int, default=4000, help="pixels sampled per layer")
     parser.add_argument("--min-fraction", type=float, default=0.02, help="minimum share of the image a layer must cover")
@@ -111,6 +109,7 @@ def main():
     parser.add_argument("--out", type=Path, default=Path(__file__).parent / "output" / "image_palettes")
     args = parser.parse_args()
     layers = args.layers.split(",")
+    fused = args.fused_labels.split(",")
     args.out.mkdir(parents=True, exist_ok=True)
 
     db = open_project(args.project, read_only=True)
@@ -120,7 +119,7 @@ def main():
         "SELECT CAST(image AS VARCHAR) AS image, labels FROM segmentations WHERE run = ?",
         params=[args.run],
     ).df()
-    mixed = segs.labels.map(has_mixed_segments).astype(bool)
+    mixed = segs.labels.map(lambda labels: has_mixed_segments(labels, fused)).astype(bool)
     print(f"leaving out {mixed.sum():,} of {len(segs):,} images with mixed-up segments")
     segs = segs[~mixed]
     done = done_images(args.out)
