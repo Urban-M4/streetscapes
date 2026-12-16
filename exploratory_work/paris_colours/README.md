@@ -16,6 +16,11 @@ Run the steps below from the repository root, in the pixi environment
 > [Install Pixi](https://pixi.prefix.dev/latest/installation/) package manager if you don't have it already.
 
 ```bash
+# 0. download the district boundaries
+mkdir -p exploratory_work/paris_colours/output
+curl -L -o exploratory_work/paris_colours/output/arrondissements.geojson \
+    https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/arrondissements/exports/geojson
+
 # 1. fetch metadata
 streetscapes fetch-metadata panoramax 2.224 48.815 2.470 48.903 \
     --tile-size 0.01 --images-per-tile 0 --daytime-only --project paris-meta
@@ -39,8 +44,6 @@ python exploratory_work/paris_colours/aggregate_hexes.py --period rolling
 # 7. build the map
 python exploratory_work/paris_colours/build_map.py
 ```
-
-N.B. steps 2 and 7 need the district boundaries in `output/arrondissements.geojson`.
 
 ## The extraction
 
@@ -70,8 +73,8 @@ the result is under the same licence.*
   downloads them at full resolution by default, which would take far more space.
 - On the map, colours are brightened.
 - `--fuse-labels` triggers a bug in transformers 5.27 that mixes up segments.
-  `extract_colours.py` skips the affected images; for a run without the option, set its
-  `FUSED_LABELS` to `()`.
+  If you did use it, pass the same labels to step 5 (e.g. `--fused-labels building,vegetation`) to skip the
+  affected images.
 
 ## Credits
 
