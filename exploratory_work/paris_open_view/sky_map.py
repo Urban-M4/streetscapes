@@ -214,16 +214,25 @@ def main():
         template = template.replace(f"/* MAPLIBRE {kind.upper()} */", library)
 
     # one page per base map, with yellow dots that stand out against roofs
+    # and, for the legend, a tile of central Paris as the satellite page's enclosed key
+    tile = SATELLITE_STYLE["sources"]["satellite"]["tiles"][0]
+    central = tile.replace("{z}", "15").replace("{y}", "11273").replace("{x}", "16598")
     pages = [
-        (OUTPUT, BASEMAP_STYLE, dict(colour="rgb(20, 30, 60)", opacity=0.6, outline=0)),
+        (
+            OUTPUT,
+            dict(colour="rgb(20, 30, 60)", opacity=0.6, outline=0),
+            BASEMAP_STYLE,
+            None,
+        ),
         (
             SATELLITE_OUTPUT,
-            SATELLITE_STYLE,
             dict(colour="rgb(255, 214, 10)", opacity=1, outline=1.5),
+            SATELLITE_STYLE,
+            central,
         ),
     ]
-    for output, style, dots in pages:
-        config["style"], config["dots"] = style, dots
+    for output, dots, style, enclosed_key in pages:
+        config.update(style=style, dots=dots, enclosedKey=enclosed_key)
         data = f"const CONFIG = {json.dumps(config, separators=(',', ':'))};"
         output.write_text(template.replace("/* CONFIG */", data))
         size_mb = output.stat().st_size / 1e6
