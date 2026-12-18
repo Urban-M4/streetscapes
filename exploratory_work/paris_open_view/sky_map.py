@@ -36,10 +36,6 @@ LABEL_PAINT = {
     "text-halo-color": "rgba(0, 0, 0, 0.75)",
     "text-halo-width": 1.2,
 }
-# "18e Arrondissement" as just "18e"
-NAME = ["get", "name"]
-CUT = ["index-of", " Arrondissement", NAME]
-PLACE_NAME = ["case", [">", CUT, 0], ["slice", NAME, 0, CUT], NAME]
 SATELLITE_STYLE = dict(
     version=8,
     glyphs="https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
@@ -98,15 +94,15 @@ SATELLITE_STYLE = dict(
                 "minzoom": zoom,
                 "filter": ["in", ["get", "class"], ["literal", classes]],
                 "layout": {
-                    "text-field": PLACE_NAME,
+                    "text-field": ["get", "name"],
                     "text-font": ["Noto Sans Regular"],
                     "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 15, 13],
                 },
                 "paint": LABEL_PAINT,
             }
-            # neighbourhoods only once zoomed in, as they crowd the city otherwise
+            # no districts (OSM "suburb"), and neighbourhoods only once zoomed in
             for zoom, classes in [
-                (0, ["city", "town", "suburb"]),
+                (0, ["city", "town"]),
                 (14, ["quarter", "neighbourhood"]),
             ]
         ],

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paris sky view</title>
+<title>Sky, where did you go?</title>
 <style>/* MAPLIBRE CSS */</style>
 <script>/* MAPLIBRE JS */</script>
 <style>
@@ -41,6 +41,7 @@
   <div id="buttons">
     <button id="add-all">Add all photos</button>
     <button id="remove-all">Remove all photos</button>
+    <button id="replay">Replay</button>
   </div>
   <div id="controls">
     <input id="slider" type="range" min="0" value="0" aria-label="Photos added">
@@ -78,7 +79,7 @@ const weight = new Float64Array(W * H);
 const finalWeight = new Float64Array(W * H);
 const finalFade = new Float32Array(W * H);
 const finalVivid = new Float32Array(W * H);
-let painting, vivid, added = 0, frame, pauseTimer;
+let painting, vivid, added = 0, frame, pauseTimer, startTimer;
 
 const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
 const context = canvas.getContext("2d");
@@ -156,7 +157,9 @@ function play() {
   frame = requestAnimationFrame(step);
 }
 
+// stop any animation, including one still waiting to start
 function jumpTo(target) {
+  clearTimeout(startTimer);
   cancelAnimationFrame(frame);
   showPhotos(target);
 }
@@ -246,9 +249,13 @@ map.on("load", async () => {
 
   // start with the whole painting, then add the photos once the base map has appeared
   showPhotos(0);
-  setTimeout(play, 1500);
+  startTimer = setTimeout(play, 1500);
   document.getElementById("add-all").addEventListener("click", () => jumpTo(photos.length));
   document.getElementById("remove-all").addEventListener("click", () => jumpTo(0));
+  document.getElementById("replay").addEventListener("click", () => {
+    jumpTo(0);
+    play();
+  });
   slider.addEventListener("input", () => jumpTo(Number(slider.value)));
 });
 </script>
