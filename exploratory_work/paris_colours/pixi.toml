@@ -1,0 +1,16 @@
+[workspace]
+name = "streetscapes-paris"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.14.*"
+
+[pypi-dependencies]
+streetscapes = { path = "../..", editable = true, extras = ["explorer"] }
+# CPU-only
+torch = { version = "*", index = "https://download.pytorch.org/whl/cpu" }
+torchvision = { version = "*", index = "https://download.pytorch.org/whl/cpu" }
+# ibis 12 breaks with DuckDB 2
+duckdb = "<2"
+h3 = ">=4"
