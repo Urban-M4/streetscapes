@@ -20,10 +20,6 @@ from tqdm import tqdm
 
 from streetscapes.utils.db_access import get_image_path, iter_segmentations, open_project
 
-# the first map's scripts are not a package
-sys.path.append(str(Path(__file__).parents[1] / "paris_colours"))
-from extract_colours import has_mixed_segments  # noqa: E402
-
 # masks are in pixel coordinates
 warnings.filterwarnings("ignore", category=NotGeoreferencedWarning)
 
@@ -53,6 +49,15 @@ FULL_360 = "360°, complete"
 # =====================================================
 
 
+def has_mixed_segments(labels, fused: list[str]) -> bool:
+    """Tell whether transformers' label fusing may have mixed up the segments.
+
+    Fused labels should appear once per photo, so a repeat means the instances were mixed up.
+    """
+    labels = list(labels)
+    return any(labels.count(label) > 1 for label in fused)
+
+
 def load_photos(db, run: str, fused: list[str]) -> pd.DataFrame:
     """Load the metadata of the segmented photos, without those with mixed-up segments."""
     segs = db.con.sql(
@@ -78,7 +83,7 @@ def load_photos(db, run: str, fused: list[str]) -> pd.DataFrame:
 def add_kind(photos: pd.DataFrame, project: str, workers: int) -> pd.DataFrame:
     """Sort the photos into complete 360° photos and other kinds.
 
-    `is_pano` only says that a photo covers the full circle sideways. It also covers the full height if it is twice as wide as it is high. Photos without `is_pano` are left out whatever their shape, as all 7 of those with a 2:1 shape in the first test were flat.
+    Note, `is_pano` only means the photo wraps sideways, so a 2:1 ratio is also needed for it to cover the full height. A 2:1 photo without `is_pano` is treated as flat.
     """
 
     def file_ratio(uuid):

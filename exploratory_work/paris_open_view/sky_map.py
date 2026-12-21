@@ -23,7 +23,8 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter
 
 HERE = Path(__file__).parent
 VIEWS = HERE / "output" / "views.parquet"
-BOUNDARY = HERE.parent / "paris_colours" / "output" / "arrondissements.geojson"
+BOUNDARY = HERE / "output" / "arrondissements.geojson"
+BOUNDARY_URL = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/arrondissements/exports/geojson"
 PAINTING = HERE / "sky_painting.jpeg"
 TEMPLATE = HERE / "sky_map_template.html"
 OUTPUT = HERE / "output" / "sky_map.html"
@@ -144,6 +145,9 @@ def main():
     views = views[(views.tunnel < 0.05) & (views.sky < 0.97)]
     views = views.sample(frac=1, random_state=SEED)
     # the districts don't quite meet in places, so close the slivers between them
+    if not BOUNDARY.exists():
+        BOUNDARY.parent.mkdir(exist_ok=True)
+        urllib.request.urlretrieve(BOUNDARY_URL, BOUNDARY)
     city = gpd.read_file(BOUNDARY).to_crs(3857).union_all().buffer(5).buffer(-5)
     # Web Mercator stretches distances by 1 / cos(latitude)
     stretch = 1 / np.cos(np.radians(views.lat.mean()))
