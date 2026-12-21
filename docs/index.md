@@ -42,3 +42,4 @@ Streetscapes supports several computer vision models for segmenting the images (
 - [Building albedo](examples/ams-albedo.ipynb): estimate building albedo from the HSV value of the building pixels, and write it to a GeoTIFF file on the same grid as the emissivity map.
 - [Building color analysis](examples/ams-building-color.ipynb): compute the mean building color per image, and show how building color and hue vary over the city.
 - [The colours of Paris](examples/paris-colours.md): an interactive map of the colours of trees and plants in Paris through the year, from Panoramax images.
+- [Sky view in Paris](examples/paris-sky-view.md): an interactive map of how much sky is visible from the streets of Paris, from 360° Panoramax images.

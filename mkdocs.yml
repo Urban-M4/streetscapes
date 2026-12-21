@@ -18,6 +18,7 @@ nav:
       - Facade albedo: examples/ams-albedo.ipynb
       - Building color analysis: examples/ams-building-color.ipynb
       - The colours of Paris: examples/paris-colours.md
+      - Sky view in Paris: examples/paris-sky-view.md
   - About:
       - Licence: about/licence.md
       - Contributing: about/contributing.md

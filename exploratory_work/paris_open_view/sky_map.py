@@ -28,9 +28,7 @@ BOUNDARY_URL = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/arro
 PAINTING = HERE / "sky_painting.jpeg"
 TEMPLATE = HERE / "sky_map_template.html"
 OUTPUT = HERE / "output" / "sky_map.html"
-BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron"
-# IGN aerial photos, for a second page with the same sky over them
-SATELLITE_OUTPUT = HERE / "output" / "sky_map_satellite.html"
+# IGN aerial photos
 # white names with a dark outline, which read on both the photos and the painting
 LABEL_PAINT = {
     "text-color": "white",
@@ -217,30 +215,15 @@ def main():
             library = response.read().decode()
         template = template.replace(f"/* MAPLIBRE {kind.upper()} */", library)
 
-    # one page per base map, with yellow dots that stand out against roofs
-    # and, for the legend, a tile of central Paris as the satellite page's enclosed key
+    # yellow dots stand out against roofs
+    # and, for the legend, a tile of central Paris is the enclosed key
     tile = SATELLITE_STYLE["sources"]["satellite"]["tiles"][0]
     central = tile.replace("{z}", "15").replace("{y}", "11273").replace("{x}", "16598")
-    pages = [
-        (
-            OUTPUT,
-            dict(colour="rgb(20, 30, 60)", opacity=0.6, outline=0),
-            BASEMAP_STYLE,
-            None,
-        ),
-        (
-            SATELLITE_OUTPUT,
-            dict(colour="rgb(255, 214, 10)", opacity=1, outline=1.5),
-            SATELLITE_STYLE,
-            central,
-        ),
-    ]
-    for output, dots, style, enclosed_key in pages:
-        config.update(style=style, dots=dots, enclosedKey=enclosed_key)
-        data = f"const CONFIG = {json.dumps(config, separators=(',', ':'))};"
-        output.write_text(template.replace("/* CONFIG */", data))
-        size_mb = output.stat().st_size / 1e6
-        print(f"{len(views)} photos -> {output} ({size_mb:.1f} MB)")
+    dots = dict(colour="rgb(255, 214, 10)", opacity=1, outline=1.5)
+    config.update(style=SATELLITE_STYLE, dots=dots, enclosedKey=central)
+    data = f"const CONFIG = {json.dumps(config, separators=(',', ':'))};"
+    OUTPUT.write_text(template.replace("/* CONFIG */", data))
+    print(f"{len(views)} photos -> {OUTPUT} ({OUTPUT.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
