@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky, where did you go?</title>
+<style>/* MAPLIBRE CSS */</style>
+<script>/* MAPLIBRE JS */</script>
+<style>
+  html, body, #map { margin: 0; height: 100%; }
+  #panel { position: absolute; top: 12px; left: 12px; max-width: 400px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; pointer-events: none; }
+  #panel .box { pointer-events: auto; }
+  .box { background: rgba(255, 255, 255, 0.92); border-radius: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); font-family: Georgia, serif; color: #26324a; }
+  #title { padding: 12px 16px; }
+  #title h1 { margin: 0; font-size: 26px; }
+  #title h2 { margin: 12px 0 0; font-size: 20px; }
+  #title p { margin: 6px 0 0; font-size: 13px; line-height: 1.4; }
+  #controls { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 12px; color: #5a6478; }
+  #buttons { display: flex; gap: 8px; margin-top: 10px; }
+  #buttons button { flex: 1; font: 13px Georgia, serif; padding: 5px 0; border: 1px solid #26324a; border-radius: 4px; background: white; color: #26324a; cursor: pointer; }
+  #buttons button:hover { background: #26324a; color: white; }
+  #slider { flex: 1; accent-color: #26324a; }
+  #count { min-width: 80px; text-align: right; }
+  #about { margin-top: 12px; font-size: 13px; line-height: 1.4; }
+  #about summary { display: inline-block; padding: 3px 12px; border: 1px solid #26324a; border-radius: 4px; cursor: pointer; list-style: none; }
+  #about summary::-webkit-details-marker { display: none; }
+  #about[open] summary { background: #26324a; color: white; }
+  #about ul { margin: 8px 0 0; padding-left: 18px; }
+  #legend { padding: 12px 16px; display: grid; grid-template-columns: 64px auto; gap: 10px 14px; align-items: center; font-size: 17px; }
+  #legend span:nth-child(odd) { height: 28px; border-radius: 3px; background-size: cover; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+<div id="title" class="box">
+  <h1>Sky, where did you go?</h1>
+  <p>As you add more street-view images to the map, the painted sky fades away to illustrate where views are more blocked by buildings and trees, according to 360° photos taken there. The hatched areas are where there are too few photos to judge.</p>
+  <p><i>Tip: zoom in and click a dot to open its source photo.</i></p>
+  <h2>Add or remove photos</h2>
+  <div id="buttons">
+    <button id="add-all">Add all photos</button>
+    <button id="remove-all">Remove all photos</button>
+    <button id="replay">Replay</button>
+  </div>
+  <div id="controls">
+    <input id="slider" type="range" min="0" value="0" aria-label="Photos added">
+    <span id="count"></span>
+  </div>
+  <details id="about">
+    <summary>About</summary>
+    <ul>
+      <li><span id="n-photos"></span> street-level 360° photos of Paris from <a href="https://panoramax.fr">Panoramax</a> are segmented to measure how much of the view above the horizon is sky.</li>
+      <li>Each photo counts for about <span id="spread"></span> m around it, averaged with its neighbours. The painting fades where that average is low and turns richer where it's high. The contrast is stretched for effect.</li>
+      <li>The measure is the share of the view above the horizon that is sky, with every direction counted equally. Note, this is not the standard sky view factor measure. It is a simplification for this is exercise in visualisation.</li>
+      <li>Areas more than <span id="reach"></span> m from any photo are hatched.</li>
+      <li>Here, trees count as blocking the sky view, and it's debatable whether they should be treated that way. Moreover, this effect will be less pronounced in the winter when the branches are bare.</li>
+      <li>The sky painting was generated with Google Gemini (Nano Banana).</li>
+    </ul>
+  </details>
+</div>
+<div id="legend" class="box">
+  <span id="key-open"></span><span>Open sky</span>
+  <span id="key-enclosed"></span><span>Enclosed, little sky visible</span>
+  <span id="key-none"></span><span>Too few photos</span>
+</div>
+</div>
+<script>
+/* CONFIG */
+
+const { width: W, height: H, photos, look } = CONFIG;  // each photo is [x, y, sky, lon, lat, id]
+const slider = document.getElementById("slider");
+const countLabel = document.getElementById("count");
+slider.max = photos.length;
+
+// per pixel: running sums of photo weight and weight times sky (in doubles, so taking photos off leaves no drift)
+// and, with every photo in, the total weight and how far the painting fades and turns richer
+const skySum = new Float64Array(W * H);
+const weight = new Float64Array(W * H);
+const finalWeight = new Float64Array(W * H);
+const finalFade = new Float32Array(W * H);
+const finalVivid = new Float32Array(W * H);
+let painting, vivid, added = 0, frame, pauseTimer, startTimer;
+
+const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+const context = canvas.getContext("2d");
+const pixels = context.createImageData(W, H);
+
+const smoothstep = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+
+// add (sign 1) or take off (sign -1) one photo's weights
+function addPhoto([x, y, sky], sign = 1) {
+  const s = CONFIG.spread, reach = Math.ceil(3 * s);
+  for (let r = Math.max(0, Math.floor(y) - reach); r <= Math.min(H - 1, Math.floor(y) + reach); r++) {
+    for (let c = Math.max(0, Math.floor(x) - reach); c <= Math.min(W - 1, Math.floor(x) + reach); c++) {
+      const dx = c + 0.5 - x, dy = r + 0.5 - y;
+      const w = sign * Math.exp(-(dx * dx + dy * dy) / (2 * s * s));
+      skySum[r * W + c] += w * sky;
+      weight[r * W + c] += w;
+    }
+  }
+}
+
+// work out the end state once, from every photo
+function finish() {
+  photos.forEach((photo) => addPhoto(photo));
+  for (let k = 0; k < W * H; k++) {
+    const open = weight[k] > 1e-9 ? skySum[k] / weight[k] : 0;
+    const shows = look.faintest + (1 - look.faintest) * smoothstep((open - look.skyFrom) / (look.skyTo - look.skyFrom));
+    const judged = smoothstep((weight[k] - look.coverage[0]) / (look.coverage[1] - look.coverage[0]));
+    finalFade[k] = judged * (1 - shows);
+    finalVivid[k] = judged * smoothstep((open - look.vividFrom) / (look.vividTo - look.vividFrom));
+    finalWeight[k] = weight[k];
+  }
+}
+
+// move each pixel towards its end state by the share of its photos added so far, so the painting wears away steadily
+function render() {
+  for (let k = 0; k < W * H; k++) {
+    const progress = finalWeight[k] > 1e-9 ? Math.min(1, weight[k] / finalWeight[k]) : 0;
+    const o = 4 * k, v = progress * finalVivid[k];
+    for (let i = 0; i < 3; i++) pixels.data[o + i] = painting[o + i] + (vivid[o + i] - painting[o + i]) * v;
+    pixels.data[o + 3] = painting[o + 3] * (1 - progress * finalFade[k]);
+  }
+  context.putImageData(pixels, 0, 0);
+  // the map only rereads the canvas while its source plays, so play it briefly after each change
+  const source = map.getSource("sky");
+  source.play();
+  clearTimeout(pauseTimer);
+  pauseTimer = setTimeout(() => source.pause(), 500);
+}
+
+// add or take off photos until `target` are in, then redraw
+function showPhotos(target) {
+  if (target === 0) {
+    skySum.fill(0);
+    weight.fill(0);
+    added = 0;
+  }
+  for (; added < target; added++) addPhoto(photos[added]);
+  for (; added > target; added--) addPhoto(photos[added - 1], -1);
+  render();
+  map.setFilter("photos", ["<", ["get", "order"], added]);
+  slider.value = added;
+  countLabel.textContent = `${added.toLocaleString()} of ${photos.length.toLocaleString()} photos`;
+}
+
+// add all the photos at a steady pace, whatever the screen's frame rate
+function play() {
+  let last, owed = 0;
+  const step = (now) => {
+    owed += ((now - (last ?? now)) / 1000) * look.perSecond;
+    last = now;
+    showPhotos(Math.min(photos.length, added + Math.floor(owed)));
+    owed %= 1;
+    if (added < photos.length) frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+}
+
+// stop any animation, including one still waiting to start
+function jumpTo(target) {
+  clearTimeout(startTimer);
+  cancelAnimationFrame(frame);
+  showPhotos(target);
+}
+
+// numbers in the About text
+document.getElementById("n-photos").textContent = photos.length.toLocaleString("en-GB");
+document.getElementById("spread").textContent = look.spreadMetres;
+document.getElementById("reach").textContent = look.reach;
+
+// legend swatches, cut from the painting itself
+const rgb = (c) => `rgb(${c.join(", ")})`;
+const swatch = (id, style) => Object.assign(document.getElementById(id).style, style);
+swatch("key-open", { backgroundImage: `url(${CONFIG.vivid})` });
+// enclosed areas show the satellite base map, so use a tile of it
+swatch("key-enclosed", { backgroundImage: `url("${CONFIG.enclosedKey}")` });
+swatch("key-none", { background: `repeating-linear-gradient(135deg, ${rgb(look.hatch)} 0 1.5px, ${rgb(look.wash)} 1.5px 5px)` });
+
+const map = new maplibregl.Map({ container: "map", style: CONFIG.style, bounds: [CONFIG.corners[3], CONFIG.corners[1]], fitBoundsOptions: { padding: 40 }, attributionControl: false });
+map.addControl(new maplibregl.AttributionControl({
+  compact: false,
+  customAttribution: 'Sky shares from photos by <a href="https://panoramax.fr">Panoramax</a> contributors (CC BY-SA 4.0 / Licence Ouverte 2.0). Districts: <a href="https://opendata.paris.fr">Ville de Paris</a> (ODbL). Painting: Google Gemini.',
+}), "bottom-right");
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+map.on("load", async () => {
+  const scratch = Object.assign(document.createElement("canvas"), { width: W, height: H }).getContext("2d", { willReadFrequently: true });
+  const read = async (url) => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    scratch.clearRect(0, 0, W, H);
+    scratch.drawImage(image, 0, 0);
+    return scratch.getImageData(0, 0, W, H).data;
+  };
+  painting = await read(CONFIG.painting);
+  vivid = await read(CONFIG.vivid);
+  pixels.data.set(painting);
+  finish();
+
+  // everything goes above the base map's roads but below its labels, so names stay readable
+  const layers = map.getStyle().layers;
+  const labels = layers[layers.findLastIndex((layer) => layer.type !== "symbol") + 1]?.id;
+  map.addSource("sky", { type: "canvas", canvas, coordinates: CONFIG.corners, animate: true });
+  map.addLayer({ id: "sky", type: "raster", source: "sky", paint: { "raster-fade-duration": 0 } }, labels);
+
+  // areas too far from any photo, hatched with one diagonal per tile
+  const tile = 11;
+  const hatch = Object.assign(document.createElement("canvas"), { width: tile, height: tile }).getContext("2d");
+  hatch.strokeStyle = rgb(look.hatch);
+  hatch.lineWidth = 2;
+  hatch.beginPath();
+  for (const shift of [-tile, 0, tile]) {
+    hatch.moveTo(shift, tile);
+    hatch.lineTo(shift + tile, 0);
+  }
+  hatch.stroke();
+  map.addImage("hatch", hatch.getImageData(0, 0, tile, tile), { pixelRatio: 2 });
+  map.addSource("no-photos", { type: "geojson", data: CONFIG.noPhotos });
+  map.addLayer({ id: "no-photos", type: "fill", source: "no-photos", paint: { "fill-color": rgb(look.wash), "fill-opacity": 0.92 } }, labels);
+  map.addLayer({ id: "no-photos-hatch", type: "fill", source: "no-photos", paint: { "fill-pattern": "hatch" } }, labels);
+  map.addLayer({ id: "no-photos-edge", type: "line", source: "no-photos", paint: { "line-color": rgb(look.hatch), "line-width": 1.5 } }, labels);
+  map.addSource("boundary", { type: "geojson", data: CONFIG.boundary });
+  map.addLayer({ id: "boundary", type: "line", source: "boundary", paint: { "line-color": rgb(look.hatch), "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.6, 15, 2] } }, labels);
+
+  // photo dots, shown once zoomed in, with their sky share on hover and a link to the photo
+  const features = photos.map(([, , sky, lon, lat, id], order) => ({ type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { order, id, sky: Math.round(sky * 100) } }));
+  const fade = ["interpolate", ["linear"], ["zoom"], 13.5, 0, 15, CONFIG.dots.opacity];
+  map.addSource("photos", { type: "geojson", data: { type: "FeatureCollection", features } });
+  map.addLayer({
+    id: "photos", type: "circle", source: "photos", filter: ["<", ["get", "order"], 0],
+    paint: {
+      "circle-radius": 4, "circle-color": CONFIG.dots.colour, "circle-opacity": fade,
+      "circle-stroke-width": CONFIG.dots.outline, "circle-stroke-color": "rgb(20, 30, 60)", "circle-stroke-opacity": fade,
+    },
+  });
+
+  const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false });
+  map.on("mouseenter", "photos", (event) => {
+    map.getCanvas().style.cursor = "pointer";
+    const feature = event.features[0];
+    popup.setLngLat(feature.geometry.coordinates).setHTML(`${feature.properties.sky}% sky<br>click to open the photo`).addTo(map);
+  });
+  map.on("mouseleave", "photos", () => {
+    map.getCanvas().style.cursor = "";
+    popup.remove();
+  });
+  map.on("click", "photos", (event) => window.open(`https://api.panoramax.xyz/?focus=pic&pic=${event.features[0].properties.id}`, "_blank"));
+
+  // start with the whole painting, then add the photos once the base map has appeared
+  showPhotos(0);
+  startTimer = setTimeout(play, 1500);
+  document.getElementById("add-all").addEventListener("click", () => jumpTo(photos.length));
+  document.getElementById("remove-all").addEventListener("click", () => jumpTo(0));
+  document.getElementById("replay").addEventListener("click", () => {
+    jumpTo(0);
+    play();
+  });
+  slider.addEventListener("input", () => jumpTo(Number(slider.value)));
+});
+</script>
+</body>
+</html>
