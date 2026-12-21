@@ -94,7 +94,7 @@ return maplibregl$1;
 <div id="panel">
 <div id="title" class="box">
   <h1>Sky, where did you go?</h1>
-  <p>As you add more street-view images to the map, the painted sky fades away to indicate how much of it you can see according to 360° photos taken there. The hatched areas are where there are too few photos to judge.</p>
+  <p>As you add more street-view images to the map, the painted sky fades away to illustrate where views are more blocked by buildings and trees, according to 360° photos taken there. The hatched areas are where there are too few photos to judge.</p>
   <p><i>Tip: zoom in and click a dot to open its source photo.</i></p>
   <h2>Add or remove photos</h2>
   <div id="buttons">
@@ -233,9 +233,8 @@ document.getElementById("reach").textContent = look.reach;
 const rgb = (c) => `rgb(${c.join(", ")})`;
 const swatch = (id, style) => Object.assign(document.getElementById(id).style, style);
 swatch("key-open", { backgroundImage: `url(${CONFIG.vivid})` });
-// enclosed areas show the base map, i.e. a satellite tile or the painting faded to grey
-const faded = `linear-gradient(rgba(236, 236, 234, 0.85), rgba(236, 236, 234, 0.85)), url(${CONFIG.painting})`;
-swatch("key-enclosed", { backgroundImage: CONFIG.enclosedKey ? `url("${CONFIG.enclosedKey}")` : faded });
+// enclosed areas show the satellite base map, so use a tile of it
+swatch("key-enclosed", { backgroundImage: `url("${CONFIG.enclosedKey}")` });
 swatch("key-none", { background: `repeating-linear-gradient(135deg, ${rgb(look.hatch)} 0 1.5px, ${rgb(look.wash)} 1.5px 5px)` });
 
 const map = new maplibregl.Map({ container: "map", style: CONFIG.style, bounds: [CONFIG.corners[3], CONFIG.corners[1]], fitBoundsOptions: { padding: 40 }, attributionControl: false });
